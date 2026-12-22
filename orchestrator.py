@@ -677,6 +677,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 
 
 @app.get("/", response_class=HTMLResponse)
+@app.get("/api/index", response_class=HTMLResponse)
 async def home():
     return HTMLResponse(content=HTML_CONTENT)
 
