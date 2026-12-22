@@ -1,112 +1,91 @@
 <div align="center">
-  <img src="https://img.shields.io/badge/Aura-Live_Voice_AI_Call-6A0DAD?style=for-the-badge&logo=openai&logoColor=white" alt="Aura Logo"/>
-  <h1>🎙️ Aura: Real-Time Continuous Voice AI Assistant</h1>
-  <p><strong>A 100% local, hands-free conversational voice AI agent that interacts continuously like a live phone call, powered entirely by open-weight models.</strong></p>
+  <img src="https://img.shields.io/badge/Aura-Voice_AI_Orchestrator-6A0DAD?style=for-the-badge&logo=openai&logoColor=white" alt="Aura Logo"/>
+  <h1>🎙️ Aura: Voice AI Orchestration & Evaluation Platform</h1>
+  <p><strong>A modular, real-time conversational Voice AI testbench & live-call assistant supporting open-weight Indian-language models (Maya 2 Native, Faster-Whisper, Qwen 2.5, Piper TTS) and managed-API benchmarks (Sarvam Bulbul V4 Flash, Groq Whisper/LLM). Deployable on Vercel or 100% locally.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Conversation-Continuous_Live_Call-success?style=flat-square&logo=webrtc" alt="Continuous Call" />
-    <img src="https://img.shields.io/badge/Latency-Sub--Second_Optimized-blue?style=flat-square" alt="Sub-Second Latency" />
-    <img src="https://img.shields.io/badge/Voice-Fluent_Consistent_Female_Voice-pink?style=flat-square" alt="Consistent Voice" />
-    <img src="https://img.shields.io/badge/Language-English_%26_Hindi_(Bilingual)-orange?style=flat-square" alt="Bilingual Support" />
-    <img src="https://img.shields.io/badge/Inference-100%25_Local_(No_Paid_APIs)-purple?style=flat-square" alt="Local Inference" />
-    <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License" />
+    <img src="https://img.shields.io/badge/Deploy-Vercel_Ready-000000?style=flat-square&logo=vercel" alt="Vercel Ready" />
+    <img src="https://img.shields.io/badge/Primary_TTS-Maya_2_Native_(Colab_GPU)-blue?style=flat-square" alt="Maya 2 Native" />
+    <img src="https://img.shields.io/badge/Benchmark-Sarvam_Bulbul_V4_Flash-orange?style=flat-square" alt="Sarvam Benchmark" />
+    <img src="https://img.shields.io/badge/Languages-English_%2B_11_Indian_Languages-green?style=flat-square" alt="Indian Languages" />
+    <img src="https://img.shields.io/badge/License-MIT-purple?style=flat-square" alt="License" />
   </p>
 </div>
 
 ---
 
-## 🌟 Key Features & Feedback Enhancements
+## 🌟 Key Capabilities
 
-Developed for the **Trikon Software Labs AI Internship Technical Assignment**, Aura has been refined into an industry-grade conversational voice agent delivering an interactive experience identical to a live phone call:
+Built for the **Trikon Tech Indian-Language Voice AI Evaluation & Orchestration** workflow, Aura provides a unified interface to switch models, test live calls, and benchmark Indian-language TTS side-by-side:
 
-- 📞 **Continuous Hands-Free Live Call:** No manual record/stop buttons, file uploads, or playback buttons. Click **"Start Live Call"** once, and speak back and forth seamlessly.
-- ⚡ **Sub-Second to ~1.3s Total Turnaround:** Optimized speech-to-text, greedy beam decoding, concise conversational token streaming, and direct ONNX voice frame generation.
-- 👩 **Single, Consistent Fluent Female Voice:** High-fidelity, natural American English female voice (`en_US-lessac`) powered by Piper TTS. She speaks both English and Hindi with smooth, pleasant, and fluent pronunciation without accent distortion.
-- 🌐 **Strict Bilingual Language Routing (English & Hindi):** Whisper's language detection is strictly constrained to English and Hindi, permanently preventing foreign language hallucinations (e.g. Urdu, Russian, Arabic). Features a 3-way toggle in the UI:
-  - **`Auto`**: Intelligently routes between English and Hindi based on user speech.
-  - **`English Only`**: Strictly forces 100% English decoding.
-  - **`Hindi Only`**: Strictly forces conversational Hindi decoding.
-- 🎙️ **Adaptive Noise-Floor VAD:** Dynamically tracks room and fan noise to detect true speech onset and triggers turn completion after 500ms of pause. Includes a hard 6-second safety timeout and an instant **"Done Speaking ➔"** / **Spacebar** trigger.
-- 📊 **Real-Time Latency Dashboard:** In-call telemetry directly displays exact millisecond breakdowns for **STT**, **LLM**, **TTS**, and **Total Turn Latency** on every turn.
+- 🎛️ **Modular Orchestration Sidebar:** Swap **Pipeline Modes** (`Cascaded Live Call` vs `Low-Latency Short Turn`), **ASR** (`Faster-Whisper Base/Tiny` local or `Whisper API` via Groq/OpenAI), **LLM** (`Qwen 2.5 0.5B` local or `External OpenAI-Compatible API`), and **TTS** (`Maya 2 Native`, `Piper Local`, `Sarvam Bulbul V4 Flash`) in real time.
+- ☁️ **Vercel Cloud + Local Hybrid Architecture:**
+  - **On Vercel (`api/index.py`):** Lightweight FastAPI serverless deployment that connects to **Maya 2 Native on Google Colab**, **Sarvam Bulbul V4 Flash**, and **Groq/OpenAI Whisper & LLM**.
+  - **Locally (`orchestrator.py`):** Full offline CPU inference using `Faster-Whisper`, `Qwen 2.5 0.5B`, and `Piper TTS`, alongside remote GPU/API endpoints.
+- 🧪 **Section 6 Script A/B Benchmark:** Preloaded Hindi, Hinglish code-mixed, Kannada, Tamil, and Marathi scripts (with Indian names, phone numbers, dates, and `₹` currency amounts) to compare **TTFA (Time To First Audio)** and **Total Synthesis Time** across any two TTS models side-by-side.
+- 📞 **8 kHz Telephony Simulation:** Pure-Python 8 kHz mono downsampling toggle to evaluate phone-line audio quality from 24 kHz / 22.05 kHz models.
+- 🎙️ **Continuous Hands-Free Live Call:** Adaptive noise-floor VAD loop with per-turn **STT**, **LLM**, **TTS / TTFA**, and **Total Turnaround** telemetry.
 
 ---
 
 ## 🏗️ Architecture Pipeline
 
-Aura chains together state-of-the-art open-weight models into a tightly coupled, low-latency streaming pipeline:
-
 ```mermaid
 graph TD
-    A[Microphone / Web Audio Stream] -->|Adaptive Noise Floor| B(Voice Activity Detector\n500ms Pause Detection)
-    B -->|Active Speech Slices| C(Speech-to-Text: Faster-Whisper\nGreedy beam_size=1, Strict EN/HI Routing)
-    C -->|User Transcript + Language Tag| D(Conversational LLM: Qwen-2.5 0.5B\nConcise Spoken Turn Prompting)
-    D -->|Conversational Spoken Reply| E(Single Consistent TTS: Piper\nPaula Lessac Natural Female Voice)
-    E -->|Instant Audio Playback| F[Live Audio Output / Speaker]
-    F -->|audio.onended Event| A
+    A[Browser Mic / Text Script] -->|Adaptive VAD / Benchmark| B(Aura Orchestrator UI\nFastAPI + Vercel Serverless or Local)
+    B -->|ASR Switch| C{ASR Provider}
+    C -->|Local CPU| C1[Faster-Whisper Base / Tiny]
+    C -->|Cloud / Vercel| C2[Whisper API: Groq / OpenAI]
 
-    style B fill:#f9d0c4,stroke:#333,stroke-width:2px
-    style C fill:#fce4a8,stroke:#333,stroke-width:2px
-    style D fill:#c4e3f3,stroke:#333,stroke-width:2px
-    style E fill:#e9d5ff,stroke:#333,stroke-width:2px
-    style F fill:#d1f2e1,stroke:#333,stroke-width:2px
+    C1 & C2 -->|Transcript + Language| D{LLM Provider}
+    D -->|Local CPU| D1[Qwen-2.5 0.5B Instruct]
+    D -->|Cloud / Vercel| D2[OpenAI-Compatible: Groq / vLLM]
+
+    D1 & D2 -->|Spoken Reply| E{TTS Provider}
+    E -->|Colab T4 GPU| E1[Maya 2 Native /v1/audio/speech]
+    E -->|Benchmark API| E2[Sarvam Bulbul V4 Flash]
+    E -->|Local CPU| E3[Piper TTS Lessac / Swara]
+
+    E1 & E2 & E3 -->|Optional 8 kHz Downsample| F[Live Audio Playback + TTFA Telemetry]
 ```
 
 ---
 
-## 🧠 Model Selection & Latency Optimizations
+## ☁️ Option A: Deploy to Vercel (Recommended for Live Web Access)
 
-| Component | Selected Model | Optimization Applied | Observed Latency |
-| :--- | :--- | :--- | :--- |
-| **STT** | [Faster-Whisper (Base)](https://github.com/SYSTRAN/faster-whisper) | `beam_size=1` greedy decoding, zero timestamps, active slice buffer | **~250ms - 400ms** |
-| **LLM** | [Qwen-2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | `max_new_tokens=32`, live-call concise spoken prompt | **~450ms - 700ms** |
-| **TTS** | [Piper TTS (Lessac Medium)](https://github.com/rhasspy/piper) | Consistent fluent female voice, direct ONNX frame generation | **~180ms - 250ms** |
-| **Total Turn** | **End-to-End Local Pipeline** | **Hands-free continuous loop** | **~0.9s - 1.4s** |
+This repository is pre-configured for **Vercel** (`vercel.json`, `api/index.py`, and a lightweight `requirements.txt`):
 
----
-
-## 💻 Hardware Requirements
-
-- **CPU:** Modern 4-Core CPU (Intel i5/i7, AMD Ryzen, or Apple Silicon)
-- **RAM:** 8 GB minimum (16 GB recommended)
-- **GPU:** Optional (Pipeline is 100% optimized for local CPU inference)
-- **Microphone & Speaker:** Standard system mic and audio output
+1. Push/import this GitHub repo (`dhruvt293/Aura-Voice-Assistant-Trikon-`) in the [Vercel Dashboard](https://vercel.com/new).
+2. Leave **Framework Preset** as **Other** (Vercel automatically detects `vercel.json` + `api/index.py`).
+3. Click **Deploy**.
+4. Once live on `https://<your-app>.vercel.app`:
+   - For **Maya 2 Native TTS**, run [maya2_colab_server.ipynb](maya2_colab_server.ipynb) on Google Colab (T4 GPU) and paste the `https://....trycloudflare.com` URL into the sidebar.
+   - For **Live Voice Calls on Vercel**, select **Whisper API (Groq / OpenAI)** for ASR and **External OpenAI-Compatible Endpoint** for LLM (e.g., Groq API key).
+   - For **Sarvam Benchmark**, paste your Sarvam API key in the sidebar.
 
 ---
 
-## 🛠️ Quick Installation & Setup
+## 💻 Option B: Run Locally (Full CPU + Remote Endpoints)
 
-### 1. Clone the Repository
+### 1. Clone & Create Virtual Environment
 ```bash
 git clone https://github.com/dhruvt293/Aura-Voice-Assistant-Trikon-.git
 cd Aura-Voice-Assistant-Trikon-
-```
-
-### 2. Set Up Virtual Environment (Recommended)
-```bash
 python -m venv venv
-
-# On Windows:
-venv\Scripts\activate
-
-# On macOS/Linux:
-source venv/bin/activate
+venv\Scripts\activate   # Windows
 ```
 
-### 3. Install Dependencies
+### 2. Install Full Local Dependencies
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-local.txt
 ```
 
-### 4. Launch the Live Voice Call
-**On Windows:** Double-click **`start_live_call.bat`**, OR run:
+### 3. Launch the Orchestrator
+Double-click **`start_orchestrator.bat`** on Windows, or run:
 ```bash
-python web_call.py
+python orchestrator.py
 ```
-
-### 5. Start Talking!
-1. Open your browser at: **`http://127.0.0.1:8000`**
-2. Click the green **"📞 Start Live Call"** button once.
-3. Speak naturally in **English** or **Hindi**. Aura will reply out loud in her fluent girl's voice and automatically resume listening for your next question—completely hands-free!
+Open **`http://127.0.0.1:8000`** in your browser.
 
 ---
 
@@ -114,18 +93,21 @@ python web_call.py
 
 ```
 Aura-Voice-Assistant/
-├── web_call.py           # Real-Time Continuous Live Call Web Server (FastAPI + Web Audio)
-├── desktop_call.py       # Desktop Continuous Call Client (PyAudio + Silero VAD)
-├── stt.py                # Low-latency Faster-Whisper wrapper (Strict EN/HI routing)
-├── llm.py                # Qwen-2.5 0.5B conversational engine (Bilingual context)
-├── tts.py                # Fluent English & Hindi Piper TTS engine (Consistent female voice)
-├── vad.py                # Silero Voice Activity Detector
-├── start_live_call.bat   # Windows one-click live call launcher
-├── requirements.txt      # Project dependencies
-└── README.md             # Project documentation & metrics
+├── api/
+│   └── index.py               # Vercel Serverless FastAPI entrypoint
+├── vercel.json                # Vercel routing configuration
+├── orchestrator.py            # Main Orchestration & A/B Benchmark Web App
+├── providers.py               # Modular ASR, LLM, TTS adapters + 8 kHz downsampler
+├── maya2_colab_server.ipynb   # Google Colab T4 GPU server for Maya 2 Native
+├── web_call.py                # Original continuous Live Call assignment app
+├── stt.py / llm.py / tts.py   # Local CPU inference wrappers
+├── requirements.txt           # Lightweight Vercel dependencies
+├── requirements-local.txt     # Full local ML dependencies
+├── start_orchestrator.bat     # Windows one-click launcher
+└── README.md                  # Documentation
 ```
 
 ---
 
 ## 📝 License
-MIT License. Developed by **Dhruv Tuli** for the **Trikon Software Labs** AI Internship Technical Assignment.
+MIT License. Developed by **Dhruv Tuli** for **Trikon Software Labs**.

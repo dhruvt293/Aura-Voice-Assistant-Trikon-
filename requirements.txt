@@ -1,12 +1,4 @@
-faster-whisper
-piper-tts
-transformers
-accelerate
 fastapi
 uvicorn
+httpx
 python-multipart
-pyaudio
-customtkinter
-torch
-numpy
-soundfile

@@ -1,0 +1,10 @@
+-r requirements.txt
+faster-whisper
+piper-tts
+transformers
+accelerate
+pyaudio
+customtkinter
+torch
+numpy
+soundfile
